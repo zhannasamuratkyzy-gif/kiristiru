@@ -1,0 +1,2044 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Кірістіру арқылы сұрыптау. Практикалық жұмыс</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-grad: radial-gradient(circle at top, #1e293b 0%, #0b1120 65%);
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #dbe3ef;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --green-border: #86efac;
+      --yellow: #d97706;
+      --yellow-soft: #fef3c7;
+      --gray-card: #e2e8f0;
+      --gray-border: #cbd5e1;
+      --red-soft: #fee2e2;
+      --shadow: 0 18px 32px -12px rgba(2, 6, 23, 0.35);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg-grad);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .app {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .topbar {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+      font-weight: 600;
+    }
+
+    .stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill.rank {
+      background: #fef3c7;
+      border-color: #fde68a;
+      color: #92400e;
+    }
+
+    .pill.score {
+      background: var(--primary-soft);
+      border-color: #bfdbfe;
+      color: var(--primary-dark);
+    }
+
+    .progress-wrap {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .progress-steps {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 6px;
+    }
+
+    .step-dot {
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: default;
+      transition: all 0.2s ease;
+    }
+
+    .step-dot.unlocked {
+      cursor: pointer;
+    }
+
+    .step-dot.done {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: #15803d;
+    }
+
+    .step-dot.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    }
+
+    .card-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .task-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .mission-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #0f172a;
+      color: #38bdf8;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .task-title {
+      font-size: 22px;
+      font-weight: 800;
+      margin: 0;
+      color: var(--text);
+    }
+
+    .story-box {
+      background: linear-gradient(135deg, #f0f9ff 0%, #eff6ff 100%);
+      border: 1px solid #bae6fd;
+      border-left: 5px solid #0284c7;
+      border-radius: 14px;
+      padding: 13px 16px;
+      margin: 12px 0 18px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .story-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #0284c7;
+      color: #ffffff;
+      font-size: 20px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .story-context {
+      font-size: 13px;
+      color: #0369a1;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .swatch.sorted { background: var(--green-soft); border: 2px solid var(--green); }
+    .swatch.current { background: var(--yellow-soft); border: 2px solid var(--yellow); }
+    .swatch.unsorted { background: var(--gray-card); border: 2px solid #94a3b8; }
+
+    .stage {
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .key-zone {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+    }
+
+    .key-zone-info {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .key-slot {
+      width: 82px;
+      height: 82px;
+      border-radius: 14px;
+      border: 2px dashed #f59e0b;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #b45309;
+      flex-shrink: 0;
+    }
+
+    .key-slot.filled {
+      border-style: solid;
+      background: var(--yellow-soft);
+      border-color: var(--yellow);
+      color: #78350f;
+    }
+
+    .key-slot .num {
+      font-size: 26px;
+      line-height: 1.1;
+    }
+
+    .key-slot .lbl {
+      font-size: 10px;
+      text-transform: uppercase;
+    }
+
+    .array-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      align-items: stretch;
+    }
+
+    .slot-cell {
+      flex: 1 1 92px;
+      max-width: 136px;
+      min-width: 78px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .index-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .num-card {
+      width: 100%;
+      min-height: 102px;
+      border-radius: 16px;
+      border: 2px solid var(--gray-border);
+      background: var(--gray-card);
+      color: #1e293b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 6px;
+      text-align: center;
+      user-select: none;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .num-card .item-meta {
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.85;
+      margin-bottom: 2px;
+    }
+
+    .num-card .val {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .num-card .val sub {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .num-card .badge-txt {
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.82);
+    }
+
+    .num-card.sorted {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: #14532d;
+    }
+
+    .num-card.current {
+      background: var(--yellow-soft);
+      border-color: var(--yellow);
+      color: #78350f;
+    }
+
+    .num-card.unsorted {
+      background: #e2e8f0;
+      border-color: #94a3b8;
+      color: #334155;
+    }
+
+    .num-card.empty-hole {
+      background: #ffffff;
+      border: 2.5px dashed #2563eb;
+      color: #2563eb;
+    }
+
+    .num-card.clickable {
+      cursor: pointer;
+    }
+
+    .num-card.clickable:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.14);
+    }
+
+    .shift-hint {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-top: 4px;
+    }
+
+    .stage-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 16px;
+    }
+
+    .choices-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .choice-btn {
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .choice-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .choice-btn.selected {
+      border-color: var(--primary);
+      background: #dbeafe;
+      color: #1e3a8a;
+    }
+
+    .choice-btn.correct {
+      border-color: var(--green);
+      background: var(--green-soft);
+      color: #14532d;
+    }
+
+    .count-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .count-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .count-box label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 10px;
+      font-size: 15px;
+    }
+
+    .code-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 16px;
+      padding: 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 15px;
+      line-height: 1.65;
+      overflow-x: auto;
+      margin-bottom: 14px;
+    }
+
+    .code-line {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: pre;
+    }
+
+    .code-line:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .code-line.selected-line {
+      background: rgba(59, 130, 246, 0.28);
+      outline: 1px solid #60a5fa;
+    }
+
+    .line-no {
+      color: #64748b;
+      user-select: none;
+      width: 22px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .fix-panel {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .op-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+      min-height: 46px;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-dark);
+    }
+
+    .btn-success {
+      background: var(--green);
+      color: #ffffff;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #15803d;
+    }
+
+    .btn-warning {
+      background: #f59e0b;
+      color: #ffffff;
+    }
+
+    .btn-warning:hover:not(:disabled) {
+      background: #d97706;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #cbd5e1;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--primary-dark);
+      border: 2px solid #bfdbfe;
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: var(--primary-soft);
+    }
+
+    .footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .footer-left, .footer-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .feedback {
+      margin-top: 14px;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback.success {
+      background: var(--green-soft);
+      border: 1px solid var(--green-border);
+      color: #14532d;
+    }
+
+    .feedback.error {
+      background: var(--red-soft);
+      border: 1px solid #fca5a5;
+      color: #7f1d1d;
+    }
+
+    .feedback.hint {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #78350f;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 14px 8px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: #0f172a;
+      color: #38bdf8;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      font-size: 27px;
+      margin: 0 0 10px;
+      font-weight: 800;
+    }
+
+    .hero p {
+      max-width: 680px;
+      margin: 0 auto 20px;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .missions-preview {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      text-align: left;
+      margin: 18px 0 24px;
+    }
+
+    .mission-card-intro {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 14px;
+    }
+
+    .mission-card-intro strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--primary-dark);
+      font-size: 15px;
+    }
+
+    .summary-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .summary-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .summary-box .big {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    @media (max-width: 640px) {
+      .app { padding: 10px; }
+      .card-panel { padding: 15px; }
+      .task-title { font-size: 19px; }
+      .num-card { min-height: 88px; }
+      .num-card .val { font-size: 24px; }
+      .slot-cell { min-width: 64px; flex: 1 1 68px; }
+      .progress-steps { gap: 4px; }
+      .step-dot { height: 30px; font-size: 11px; }
+      .btn { width: 100%; }
+      .footer-left, .footer-right { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">🚚</div>
+        <div>
+          <h2 class="brand-title">Кірістіру арқылы сұрыптау. Практикалық жұмыс</h2>
+          <p class="brand-sub">Миссия: «Ақылды логистика орталығы» • 10-сынып</p>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="pill rank" id="rankPill">Дәреже: Тағылымдамашы 🎓</div>
+        <div class="pill" id="taskCounterPill">Миссия: 0 / 10</div>
+        <div class="pill score" id="scorePill">Ұпай: 0 / 100</div>
+      </div>
+    </header>
+
+    <nav class="progress-wrap" aria-label="Миссиялар тізімі">
+      <div class="progress-steps" id="progressSteps"></div>
+    </nav>
+
+    <main class="card-panel" id="mainScreen"></main>
+  </div>
+
+  <script>
+    (function () {
+      const TOTAL_TASKS = 10;
+
+      const state = {
+        screen: 'start',
+        currentTask: 0,
+        unlockedMax: 0,
+        scoredTasks: Array(TOTAL_TASKS).fill(false),
+        completedTasks: Array(TOTAL_TASKS).fill(false),
+        score: 0,
+        taskData: {}
+      };
+
+      const TASKS = [
+        {
+          id: 1,
+          missionTag: '1-МИССИЯ • Авиабилеттер терминалы',
+          icon: '✈️',
+          context: 'Өмірлік жағдай: Әуежай таблосында рейстер ұшу уақыты бойынша реттелуі тиіс.',
+          title: '1. «Сұрыпталған массивті тап»',
+          desc: 'Таблодағы сағаттар (ұшу уақыты) өсу ретімен дұрыс реттелген жалғыз нұсқаны таңдаңыз: [2, 5, 8, 9], [5, 2, 8, 9], [9, 8, 5, 2].',
+          hint: 'Өсу ретімен сұрыпталған тізімде ерте ұшатын рейстер сол жақта, кеш ұшатын рейстер оң жақта тұрады (2 < 5 < 8 < 9).',
+          reason: 'Себебі 2 < 5 < 8 < 9 — әрбір келесі рейс уақыты алдыңғысынан үлкен, яғни тізім өсу ретімен сұрыпталған.'
+        },
+        {
+          id: 2,
+          missionTag: '2-МИССИЯ • Кітапхана сөресі',
+          icon: '📚',
+          context: 'Өмірлік жағдай: Кітапханашы сөредегі кітаптарды нөмірі бойынша реттеп жатыр.',
+          title: '2. «Алғашқы қадам»',
+          desc: 'Сөреде [7, 4, 9] нөмірлі үш кітап тұр. Алгоритм ең алдымен қай кітапты қолына алады және оны қай кітаппен салыстырады?',
+          hint: 'Бірінші тұрған 7-кітап өз орнында деп есептеледі. Кітапханашы екінші тұрған 4-кітапты алып, сол жағындағы 7-кітаппен салыстырады.',
+          reason: 'Бірінші элемент (7) бастапқы сұрыпталған бөлік саналады, сондықтан алгоритм 4 санын алып, 7 санымен салыстырады.'
+        },
+        {
+          id: 3,
+          missionTag: '3-МИССИЯ • Пошта сәлемдемелері',
+          icon: '📦',
+          context: 'Өмірлік жағдай: Конвейерде [2 кг, 6 кг, 9 кг] сәлемдемелер реттелген. Жаңадан 5 кг сәлемдеме келді.',
+          title: '3. «Бос орынды тап»',
+          desc: '[2, 6, 9] — сұрыпталған сәлемдемелер. Оған 5 кг сәлемдемені кірістіріңіз: 9 бен 6-ны кезекпен оңға жылжытып, 5-ті бос орынға қойыңыз.',
+          hint: 'Алдымен 9 кг карточканы басып оңға жылжытыңыз (9 > 5), кейін 6 кг карточканы оңға жылжытыңыз (6 > 5). Соңында бос орынға 5-ті кірістіріңіз.',
+          reason: '9 және 6 сандары 5-тен үлкен болғандықтан оңға жылжыды, ал 2 < 5 болғандықтан бос орынға 5 кірістірілді.'
+        },
+        {
+          id: 4,
+          missionTag: '4-МИССИЯ • Жедел курьер кезегі',
+          icon: '🛵',
+          context: 'Өмірлік жағдай: Курьер жеткізу қашықтығы (км) бойынша тапсырыстарды реттеуде: [3, 7, 10, 2, 8].',
+          title: '4. «Бір өтуді орында»',
+          desc: '[3, 7, 10] тапсырыстары реттелген, ал 2 км — жаңа ағымдағы тапсырыс. Тек осы бір өтуді орындаңыз (8 км орнында қалады).',
+          hint: '2 км карточкасын «Кірістірілетін элемент» ұяшығына алыңыз, содан кейін 10, 7 және 3 сандарын кезекпен оңға жылжытып, 2-ні бос орынға кірістіріңіз.',
+          reason: '10, 7 және 3 сандары 2-ден үлкен болғандықтан оңға жылжыды, нәтижесінде [2, 3, 7, 10, 8] тізімі алынды.'
+        },
+        {
+          id: 5,
+          missionTag: '5-МИССИЯ • Дрон-бақылау бекеті',
+          icon: '🛸',
+          context: 'Өмірлік жағдай: Қойма роботы [6, 3, 8, 2] жәшіктерін сұрыптап жатыр. Ток өшіп қалар алдында ол 2 өту жасап үлгерді.',
+          title: '5. «Аралық нәтижені болжа»',
+          desc: '[6, 3, 8, 2] массивіне кірістіру арқылы сұрыптау қолданылды. 1-өтуде 3, 2-өтуде 8 қарастырылғаннан кейінгі массивті таңдаңыз.',
+          hint: '1-өтуде 3 саны 6-ның алдына тұрады → [3, 6, 8, 2]. 2-өтуде 8 саны 6-дан үлкен болғандықтан орнында қалады.',
+          reason: 'Бірінші өтуде 3 саны 6-ның алдына кірістірілді, ал екінші өтуде 8 > 6 болғандықтан жылжыту жасалмады.'
+        },
+        {
+          id: 6,
+          missionTag: '6-МИССИЯ • Автоматты конвейер',
+          icon: '⚙️',
+          context: 'Өмірлік жағдай: Қойма конвейерінде [5, 2, 7, 1, 4] нөмірлі 5 контейнер араласып кетті. Оларды толық реттеу керек.',
+          title: '6. «Массивті толық сұрыпта»',
+          desc: '[5, 2, 7, 1, 4] массивін өсу ретімен толық сұрыптаңыз. Әр өтуде ағымдағы контейнерді ұяшыққа алып, үлкендерін оңға жылжытыңыз.',
+          hint: 'Сары түсті ағымдағы элементті ұяшыққа шығарып, одан үлкен жасыл карточкаларды оңға жылжытыңыз да, бос орынға кірістіріңіз.',
+          reason: 'Әр өтуде ағымдағы элемент өзінен үлкен элементтердің алдына кірістіріліп, [1, 2, 4, 5, 7] ретіне келді.'
+        },
+        {
+          id: 7,
+          missionTag: '7-МИССИЯ • Электронды кезек (Бірдей уақыт)',
+          icon: '🏥',
+          context: 'Өмірлік жағдай: ХҚКО-ға екі азамат бірдей 4-секторға жазылды: 4₁ (таңертең тіркелген) және 4₂ (түстен кейін тіркелген).',
+          title: '7. «Тең элементтердің реті»',
+          desc: '[4₁, 2, 4₂, 1] массивін өсу ретімен сұрыптаңыз. Бұрын келген 4₁ азаматы 4₂-нің алдында қалуы керек пе, соны тексеріңіз.',
+          hint: '4₂ санын кірістіргенде сол жағында тұрған 4₁ санымен салыстырыңыз: 4₁ > 4₂ шарты жалған, сондықтан 4₁ жылжымайды.',
+          reason: 'a[j] > key шарты қолданылғанда тең элементтер (4₁ және 4₂) оңға жылжымайды, сондықтан олардың бастапқы реті сақталады.'
+        },
+        {
+          id: 8,
+          missionTag: '8-МИССИЯ • Киберспорт турнирі (Рейтинг)',
+          icon: '🏆',
+          context: 'Өмірлік жағдай: Турнир кестесінде ойыншыларды жинаған ұпайы бойынша 1-орыннан бастап (кему ретімен) орналастыру қажет.',
+          title: '8. «Кему ретімен сұрыпта»',
+          desc: '[3, 8, 5, 1, 6] ұпайлар массивін кірістіру арқылы кему ретімен сұрыптаңыз. Соңында бақылау сұрағына жауап беріңіз.',
+          hint: 'Кему ретімен сұрыптағанда сол жақтағы сұрыпталған бөлікте ағымдағы элементтен КІШІ элементтер оңға жылжиды.',
+          reason: 'Кему ретімен сұрыптауда a[j] < key шарты орындалады, яғни ағымдағы элементтен кіші элементтер оңға жылжиды.'
+        },
+        {
+          id: 9,
+          missionTag: '9-МИССИЯ • Бас бағдарламашы (Кодты құтқару)',
+          icon: '💻',
+          context: 'Өмірлік жағдай: Қойманың негізгі Python бағдарламасында қате кетіп, тауарлар керісінше сұрыпталып жатыр! Жүйені іске қосу үшін кодты жөндеңіз.',
+          title: '9. «Python кодын жөнде»',
+          desc: 'Мақсат — массивті өсу ретімен сұрыптау. Кодта қате тұрған жолды басып таңдаңыз және салыстыру таңбасын түзетіңіз.',
+          hint: 'while циклінің 5-жолына қараңыз: өсу ретімен сұрыптау үшін ағымдағы key элементінен ҮЛКЕН элементтер (a[j] > key) оңға жылжуы тиіс.',
+          reason: 'Өсу ретімен сұрыптау үшін a[j] > key шарты қажет, өйткені key-ден үлкен элементтер ғана оңға жылжуы керек.'
+        },
+        {
+          id: 10,
+          missionTag: '10-МИССИЯ • Күрделі сын (Кері тізбек және жылжытулар)',
+          icon: '🧠',
+          context: 'Өмірлік жағдай: [4, 3, 2, 1] кері реттелген паллеталар легін өсу ретімен реттеп, барлық оңға жылжыту санын есептеу қажет.',
+          title: '10. «Күрделі сынақ: Ретте және жылжытуды сана»',
+          desc: '[4, 3, 2, 1] массивін өсу ретімен сұрыптаңыз және сұрыпталған бөліктегі бір элементті бір ұяшыққа оңға жылжытулардың жалпы санын таңдаңыз (кірістіру саналмайды).',
+          hint: '1-өтуде 4 жылжиды (1), 2-өтуде 4 пен 3 жылжиды (+2), 3-өтуде 4, 3 және 2 жылжиды (+3). Барлығы 1 + 2 + 3 = 6 жылжыту.',
+          reason: '[4, 3, 2, 1] массивін өсу ретімен сұрыптау үшін 1 + 2 + 3 = 6 оңға жылжыту орындалады.'
+        }
+      ];
+
+      function getRankName(score) {
+        if (score >= 100) return 'Бас сәулетші 🏆';
+        if (score >= 70) return 'Аға инженер 🚀';
+        if (score >= 40) return 'Логистика маманы ⚙️';
+        return 'Тағылымдамашы 🎓';
+      }
+
+      function el(tag, attrs, children) {
+        const node = document.createElement(tag);
+        if (attrs) {
+          Object.keys(attrs).forEach(function (k) {
+            const v = attrs[k];
+            if (k === 'className') node.className = v;
+            else if (k === 'html') node.innerHTML = v;
+            else if (k === 'text') node.textContent = v;
+            else if (k.indexOf('on') === 0 && typeof v === 'function') {
+              node.addEventListener(k.slice(2).toLowerCase(), v);
+            } else if (v !== null && v !== undefined) {
+              node.setAttribute(k, v);
+            }
+          });
+        }
+        if (Array.isArray(children)) {
+          children.forEach(function (child) {
+            if (child === null || child === undefined) return;
+            node.appendChild(typeof child === 'string' ? document.createTextNode(child) : child);
+          });
+        }
+        return node;
+      }
+
+      function clearTimers(d) {
+        if (!d) return;
+        if (d.simTimer) {
+          clearInterval(d.simTimer);
+          d.simTimer = null;
+        }
+        if (d.animTimer) {
+          clearInterval(d.animTimer);
+          d.animTimer = null;
+        }
+      }
+
+      function awardTask(index) {
+        if (!state.scoredTasks[index]) {
+          state.scoredTasks[index] = true;
+          const isLast = index === TOTAL_TASKS - 1;
+          const remaining = 100 - state.score;
+          const addPts = isLast ? Math.max(0, remaining) : Math.min(11, remaining);
+          state.score += addPts;
+        }
+        state.completedTasks[index] = true;
+        if (index + 1 < TOTAL_TASKS && state.unlockedMax < index + 1) {
+          state.unlockedMax = index + 1;
+        }
+        updateTopbar();
+      }
+
+      function initTaskState(index, forceReset) {
+        if (!forceReset && state.taskData[index]) return;
+        clearTimers(state.taskData[index]);
+
+        if (index === 0 || index === 1 || index === 4) {
+          state.taskData[index] = { selected: null, solved: false, feedback: null };
+        } else if (index === 2) {
+          state.taskData[2] = {
+            arr: [
+              { val: 2, label: '2', meta: '📦 2 кг' },
+              { val: 6, label: '6', meta: '📦 6 кг' },
+              { val: 9, label: '9', meta: '📦 9 кг' },
+              null
+            ],
+            sortedEnd: 2,
+            key: { val: 5, label: '5', meta: '📦 5 кг' },
+            holeIndex: 3,
+            solved: false,
+            feedback: null
+          };
+        } else if (index === 3) {
+          state.taskData[3] = {
+            arr: [
+              { val: 3, label: '3', meta: '🛵 3 км' },
+              { val: 7, label: '7', meta: '🛵 7 км' },
+              { val: 10, label: '10', meta: '🛵 10 км' },
+              { val: 2, label: '2', meta: '🛵 2 км' },
+              { val: 8, label: '8', meta: '🛵 8 км' }
+            ],
+            sortedEnd: 2,
+            currentIndex: 3,
+            key: null,
+            holeIndex: null,
+            solved: false,
+            feedback: null
+          };
+        } else if (index === 5) {
+          state.taskData[5] = {
+            arr: [
+              { val: 5, label: '5', meta: '⚙️ №5' },
+              { val: 2, label: '2', meta: '⚙️ №2' },
+              { val: 7, label: '7', meta: '⚙️ №7' },
+              { val: 1, label: '1', meta: '⚙️ №1' },
+              { val: 4, label: '4', meta: '⚙️ №4' }
+            ],
+            sortedEnd: 0,
+            currentIndex: 1,
+            key: null,
+            holeIndex: null,
+            solved: false,
+            feedback: null
+          };
+        } else if (index === 6) {
+          state.taskData[6] = {
+            arr: [
+              { val: 4, label: '4<sub>1</sub>', meta: '🎫 1-келген', id: '4a' },
+              { val: 2, label: '2', meta: '🎫 2-сектор', id: '2' },
+              { val: 4, label: '4<sub>2</sub>', meta: '🎫 2-келген', id: '4b' },
+              { val: 1, label: '1', meta: '🎫 1-сектор', id: '1' }
+            ],
+            sortedEnd: 0,
+            currentIndex: 1,
+            key: null,
+            holeIndex: null,
+            cardsSorted: false,
+            questionAnswer: null,
+            solved: false,
+            feedback: null
+          };
+        } else if (index === 7) {
+          state.taskData[7] = {
+            arr: [
+              { val: 3, label: '3', meta: '🏆 3 ұпай' },
+              { val: 8, label: '8', meta: '🏆 8 ұпай' },
+              { val: 5, label: '5', meta: '🏆 5 ұпай' },
+              { val: 1, label: '1', meta: '🏆 1 ұпай' },
+              { val: 6, label: '6', meta: '🏆 6 ұпай' }
+            ],
+            sortedEnd: 0,
+            currentIndex: 1,
+            key: null,
+            holeIndex: null,
+            cardsSorted: false,
+            questionAnswer: null,
+            solved: false,
+            feedback: null
+          };
+        } else if (index === 8) {
+          state.taskData[8] = {
+            selectedLine: null,
+            selectedOp: '<',
+            simSteps: [],
+            simIndex: -1,
+            simTimer: null,
+            solved: false,
+            feedback: null
+          };
+        } else if (index === 9) {
+          state.taskData[9] = {
+            arr: [
+              { val: 4, label: '4', meta: '📦 №4' },
+              { val: 3, label: '3', meta: '📦 №3' },
+              { val: 2, label: '2', meta: '📦 №2' },
+              { val: 1, label: '1', meta: '📦 №1' }
+            ],
+            sortedEnd: 0,
+            currentIndex: 1,
+            key: null,
+            holeIndex: null,
+            cardsSorted: false,
+            shiftCountChoice: null,
+            solved: false,
+            feedback: null
+          };
+        }
+      }
+
+      function goToTask(index) {
+        if (state.taskData[state.currentTask]) {
+          clearTimers(state.taskData[state.currentTask]);
+        }
+        state.screen = 'task';
+        state.currentTask = index;
+        initTaskState(index, false);
+        render();
+      }
+
+      function updateTopbar() {
+        const counterPill = document.getElementById('taskCounterPill');
+        const scorePill = document.getElementById('scorePill');
+        const rankPill = document.getElementById('rankPill');
+        const currentNum = state.screen === 'task' ? state.currentTask + 1 : (state.screen === 'end' ? TOTAL_TASKS : 0);
+
+        if (rankPill) rankPill.textContent = 'Дәреже: ' + getRankName(state.score);
+        if (counterPill) counterPill.textContent = 'Миссия: ' + currentNum + ' / ' + TOTAL_TASKS;
+        if (scorePill) scorePill.textContent = 'Ұпай: ' + state.score + ' / 100';
+
+        const stepsWrap = document.getElementById('progressSteps');
+        if (!stepsWrap) return;
+        stepsWrap.innerHTML = '';
+
+        for (let i = 0; i < TOTAL_TASKS; i++) {
+          const isUnlocked = i <= state.unlockedMax && state.screen !== 'start';
+          const isDone = state.completedTasks[i];
+          const isActive = state.screen === 'task' && state.currentTask === i;
+          stepsWrap.appendChild(el('button', {
+            type: 'button',
+            className: 'step-dot ' + (isUnlocked ? 'unlocked ' : '') + (isDone ? 'done ' : '') + (isActive ? 'active' : ''),
+            text: isDone ? ('✓' + (i + 1)) : String(i + 1),
+            title: TASKS[i].missionTag,
+            onclick: (function (targetIdx, unlocked) {
+              return function () {
+                if (unlocked) goToTask(targetIdx);
+              };
+            })(i, isUnlocked)
+          }));
+        }
+      }
+
+      function plainLabel(item) {
+        if (!item || !item.label) return '';
+        return item.label.replace(/<[^>]+>/g, '');
+      }
+
+      function createInteractiveSorter(taskIndex, options) {
+        const d = state.taskData[taskIndex];
+        const descending = !!options.descending;
+
+        function shouldShift(leftItem, keyItem) {
+          return descending ? leftItem.val < keyItem.val : leftItem.val > keyItem.val;
+        }
+
+        function pickKey() {
+          if (d.key !== null || d.solved || d.cardsSorted || d.currentIndex < 0) return;
+          const idx = d.currentIndex;
+          d.key = d.arr[idx];
+          d.arr[idx] = null;
+          d.holeIndex = idx;
+          d.feedback = {
+            type: 'hint',
+            text: plainLabel(d.key) + ' элементі «Кірістірілетін элемент» ұяшығына шығарылды. Енді сол жақтағы көрші карточканы тексеріңіз.'
+          };
+          render();
+        }
+
+        function shiftRight(fromIdx) {
+          if (d.key === null) {
+            d.feedback = { type: 'error', text: 'Алдымен сары түсті ағымдағы элементті «Кірістірілетін элемент» ұяшығына алыңыз!' };
+            render();
+            return;
+          }
+          if (fromIdx !== d.holeIndex - 1) {
+            d.feedback = { type: 'error', text: 'Тек бос орынның дәл сол жағында тұрған сұрыпталған карточканы ғана оңға жылжытуға болады.' };
+            render();
+            return;
+          }
+          const leftItem = d.arr[fromIdx];
+          if (!leftItem || !shouldShift(leftItem, d.key)) {
+            const ruleTxt = descending
+              ? 'Кему ретімен сұрыптауда ағымдағы элементтен КІШІ элементтер ғана оңға жылжиды.'
+              : 'Өсу ретімен сұрыптауда ағымдағы элементтен ҮЛКЕН элементтер ғана оңға жылжиды (тең немесе кіші элементтер жылжымайды).';
+            d.feedback = { type: 'error', text: 'Бұл карточканы жылжытудың қажеті жоқ! ' + ruleTxt };
+            render();
+            return;
+          }
+
+          d.arr[d.holeIndex] = leftItem;
+          d.arr[fromIdx] = null;
+          d.holeIndex = fromIdx;
+          d.feedback = {
+            type: 'success',
+            text: plainLabel(leftItem) + ' элементі бір орынға оңға жылжыды. Келесі сол жақ элементті тексеріңіз немесе бос орынға кірістіріңіз.'
+          };
+          render();
+        }
+
+        function insertKey() {
+          if (d.key === null) {
+            d.feedback = { type: 'error', text: 'Алдымен ағымдағы элементті ұяшыққа алыңыз.' };
+            render();
+            return;
+          }
+          if (d.holeIndex > 0) {
+            const leftItem = d.arr[d.holeIndex - 1];
+            if (leftItem && shouldShift(leftItem, d.key)) {
+              d.feedback = {
+                type: 'error',
+                text: 'Әлі ерте! Сол жақтағы ' + plainLabel(leftItem) + ' элементін де оңға жылжыту керек.'
+              };
+              render();
+              return;
+            }
+          }
+
+          const insertedVal = plainLabel(d.key);
+          d.arr[d.holeIndex] = d.key;
+          d.key = null;
+          d.holeIndex = null;
+
+          if (options.singlePass) {
+            d.sortedEnd = taskIndex === 3 ? 3 : d.arr.length - 1;
+            d.feedback = {
+              type: 'success',
+              text: 'Тамаша! ' + insertedVal + ' элементі өз орнына кірістірілді.'
+            };
+            options.onAllDone();
+            render();
+            return;
+          }
+
+          d.sortedEnd = d.currentIndex;
+          if (d.currentIndex + 1 < d.arr.length) {
+            d.currentIndex += 1;
+            d.feedback = {
+              type: 'success',
+              text: 'Өту сәтті аяқталды! ' + insertedVal + ' өз орнына қойылды. Енді келесі элементке көшіңіз.'
+            };
+          } else {
+            d.currentIndex = -1;
+            d.feedback = {
+              type: 'success',
+              text: 'Барлық элементтер сұрыпталды!'
+            };
+            options.onAllDone();
+          }
+          render();
+        }
+
+        const stage = el('div', { className: 'stage' }, [
+          el('div', { className: 'legend' }, [
+            el('div', { className: 'legend-item' }, [el('span', { className: 'swatch sorted' }), 'Сұрыпталған бөлік (жасыл)']),
+            el('div', { className: 'legend-item' }, [el('span', { className: 'swatch current' }), 'Ағымдағы элемент (сары)']),
+            el('div', { className: 'legend-item' }, [el('span', { className: 'swatch unsorted' }), 'Қалған элементтер (сұр)'])
+          ])
+        ]);
+
+        const keySlot = el('div', {
+          className: 'key-slot ' + (d.key ? 'filled' : '')
+        }, d.key
+          ? [el('span', { className: 'num', html: d.key.label }), el('span', { className: 'lbl', text: 'Кірістіріледі' })]
+          : [el('span', { className: 'num', text: '—' }), el('span', { className: 'lbl', text: 'Бос' })]
+        );
+
+        const canPick = d.key === null && !d.solved && !d.cardsSorted && d.currentIndex >= 0;
+        stage.appendChild(el('div', { className: 'key-zone' }, [
+          el('div', { className: 'key-zone-info' }, [
+            keySlot,
+            el('div', null, [
+              el('div', { style: 'font-weight:800;font-size:15px;color:#78350f;', text: '«Кірістірілетін элемент» уақытша ұяшығы' }),
+              el('div', {
+                style: 'font-size:13px;color:#92400e;',
+                text: d.key
+                  ? 'Сол жақтағы карточканы басып оңға жылжытыңыз немесе бос орынды басып кірістіріңіз.'
+                  : (canPick ? 'Сары карточканы немесе батырманы басып, элементті ұяшыққа алыңыз.' : 'Элементтер өз орнында.')
+              })
+            ])
+          ]),
+          canPick ? el('button', {
+            type: 'button',
+            className: 'btn btn-warning',
+            text: 'Элементті ұяшыққа алу',
+            onclick: pickKey
+          }) : null
+        ]));
+
+        const row = el('div', { className: 'array-row' });
+        d.arr.forEach(function (item, idx) {
+          const cell = el('div', { className: 'slot-cell' }, [
+            el('div', { className: 'index-tag', text: 'Орын [' + idx + ']' })
+          ]);
+
+          if (item === null) {
+            cell.appendChild(el('div', {
+              className: 'num-card empty-hole clickable',
+              onclick: insertKey
+            }, [
+              el('div', { className: 'val', text: '[ ]' }),
+              el('div', { className: 'badge-txt', text: 'Бос орын' }),
+              el('div', { className: 'shift-hint', text: 'Кірістіру ⤵' })
+            ]));
+          } else {
+            let roleClass = 'unsorted';
+            let roleText = 'Сұрыпталмаған';
+
+            if (d.solved || d.cardsSorted) {
+              roleClass = 'sorted';
+              roleText = 'Сұрыпталған';
+            } else if (d.key === null && idx === d.currentIndex) {
+              roleClass = 'current';
+              roleText = 'Ағымдағы';
+            } else if (idx <= d.sortedEnd) {
+              roleClass = 'sorted';
+              roleText = 'Сұрыпталған';
+            }
+
+            const isShiftCandidate = d.key !== null && idx === d.holeIndex - 1;
+            const isPickCandidate = d.key === null && idx === d.currentIndex && !d.solved && !d.cardsSorted;
+
+            cell.appendChild(el('div', {
+              className: 'num-card ' + roleClass + ((isShiftCandidate || isPickCandidate) ? ' clickable' : ''),
+              onclick: function () {
+                if (isPickCandidate) pickKey();
+                else if (isShiftCandidate) shiftRight(idx);
+                else if (d.key !== null && idx < d.holeIndex - 1) {
+                  d.feedback = { type: 'error', text: 'Алдымен бос орынның дәл сол жағында тұрған көрші карточканы жылжытыңыз.' };
+                  render();
+                } else if (d.key === null && !d.solved && !d.cardsSorted) {
+                  d.feedback = { type: 'error', text: 'Алдымен сары түсті ағымдағы элементті таңдаңыз.' };
+                  render();
+                }
+              }
+            }, [
+              item.meta ? el('div', { className: 'item-meta', text: item.meta }) : null,
+              el('div', { className: 'val', html: item.label }),
+              el('div', { className: 'badge-txt', text: roleText }),
+              isShiftCandidate ? el('div', { className: 'shift-hint', text: 'Оңға жылжыту ➡' }) : null,
+              isPickCandidate ? el('div', { className: 'shift-hint', text: 'Ұяшыққа алу ⬆' }) : null
+            ]));
+          }
+
+          row.appendChild(cell);
+        });
+        stage.appendChild(row);
+
+        if (!d.solved && !d.cardsSorted && d.key !== null) {
+          const canShiftBtn = d.holeIndex > 0;
+          const ctrlRow = el('div', { className: 'stage-actions' }, [
+            el('button', {
+              type: 'button',
+              className: 'btn btn-outline',
+              disabled: !canShiftBtn,
+              text: canShiftBtn
+                ? ('«' + plainLabel(d.arr[d.holeIndex - 1]) + '» карточкасын оңға жылжыту ➡')
+                : 'Сол жақта карточка жоқ',
+              onclick: function () {
+                if (canShiftBtn) shiftRight(d.holeIndex - 1);
+              }
+            }),
+            el('button', {
+              type: 'button',
+              className: 'btn btn-success',
+              text: '«' + plainLabel(d.key) + '» элементін бос орынға кірістіру',
+              onclick: insertKey
+            })
+          ]);
+          stage.appendChild(ctrlRow);
+        }
+
+        return stage;
+      }
+
+      function startTask9Animation() {
+        const d = state.taskData[8];
+        clearTimers(d);
+        d.animating = true;
+        const frames = [
+          { arr2: [4, 3, 2, 1], text: 'Бастапқы күй: [4, 3, 2, 1]. 1-массив [1, 2, 3, 4] басынан сұрыпталған (0 жылжыту).' },
+          { arr2: [3, 4, 2, 1], text: '1-өту (key = 3): 4 саны оңға жылжыды (1 жылжыту) → [3, 4, 2, 1].' },
+          { arr2: [2, 3, 4, 1], text: '2-өту (key = 2): 4 және 3 оңға жылжыды (+2 жылжыту, барлығы 3) → [2, 3, 4, 1].' },
+          { arr2: [1, 2, 3, 4], text: '3-өту (key = 1): 4, 3 және 2 оңға жылжыды (+3 жылжыту, барлығы 6) → [1, 2, 3, 4].' }
+        ];
+        let step = 0;
+        d.animArr2 = frames[0].arr2.slice();
+        d.animText = frames[0].text;
+        render();
+
+        d.animTimer = setInterval(function () {
+          step += 1;
+          if (step >= frames.length) {
+            clearTimers(d);
+            d.animating = false;
+            render();
+            return;
+          }
+          d.animArr2 = frames[step].arr2.slice();
+          d.animText = frames[step].text;
+          render();
+        }, 900);
+      }
+
+      function runTask9Simulation() {
+        const d = state.taskData[8];
+        clearTimers(d);
+        d.simSteps = [
+          { arr: [7, 3, 5, 2, 5], sortedEnd: 0, desc: 'Бастапқы массив: [7, 3, 5, 2, 5].' },
+          { arr: [3, 7, 5, 2, 5], sortedEnd: 1, desc: 'i = 1, key = 3: 7 > 3 болғандықтан 7 оңға жылжып, 3 басына кірістірілді.' },
+          { arr: [3, 5, 7, 2, 5], sortedEnd: 2, desc: 'i = 2, key = 5: 7 > 5 болғандықтан 7 оңға жылжып, 5 кірістірілді.' },
+          { arr: [2, 3, 5, 7, 5], sortedEnd: 3, desc: 'i = 3, key = 2: 7, 5, 3 оңға жылжып, 2 ең басына кірістірілді.' },
+          { arr: [2, 3, 5, 5, 7], sortedEnd: 4, desc: 'i = 4, key = 5: 7 > 5 жылжыды, ал 5 > 5 жалған болғандықтан тоқтады. Нәтиже: [2, 3, 5, 5, 7].' }
+        ];
+        d.simIndex = 0;
+        render();
+
+        d.simTimer = setInterval(function () {
+          if (d.simIndex + 1 < d.simSteps.length) {
+            d.simIndex += 1;
+            render();
+          } else {
+            clearTimers(d);
+          }
+        }, 1000);
+      }
+
+      function handleCheck(index) {
+        const task = TASKS[index];
+        const d = state.taskData[index];
+        if (!task || !d) return;
+
+        if (index === 0) {
+          if (d.selected === null) {
+            d.feedback = { type: 'error', text: 'Алдымен үш нұсқаның бірін таңдаңыз.' };
+          } else if (d.selected === 0) {
+            d.solved = true;
+            awardTask(0);
+            d.feedback = { type: 'success', text: 'Дұрыс! ' + task.reason };
+          } else {
+            d.feedback = { type: 'error', text: 'Қате! Бұл таблода рейстер өсу ретімен орналаспаған.' };
+          }
+        } else if (index === 1) {
+          if (d.selected === null) {
+            d.feedback = { type: 'error', text: 'Алдымен жауап нұсқаларының бірін таңдаңыз.' };
+          } else if (d.selected === 1) {
+            d.solved = true;
+            awardTask(1);
+            d.feedback = { type: 'success', text: 'Дұрыс! ' + task.reason };
+          } else {
+            d.feedback = { type: 'error', text: 'Қате! Алгоритм екінші элементтен бастап сол жағындағы сұрыпталған бөлікпен салыстырады.' };
+          }
+        } else if (index === 2 || index === 3 || index === 5) {
+          if (!d.solved) {
+            d.feedback = { type: 'error', text: 'Миссияны карточкалар арқылы толық орындап шығыңыз.' };
+          }
+        } else if (index === 4) {
+          if (d.selected === null) {
+            d.feedback = { type: 'error', text: 'Алдымен массив нұсқаларының бірін таңдаңыз.' };
+          } else if (d.selected === 0) {
+            d.solved = true;
+            awardTask(4);
+            d.feedback = { type: 'success', text: 'Дұрыс! ' + task.reason };
+          } else {
+            d.feedback = { type: 'error', text: 'Қате! Тек алғашқы екі өтуден (3 және 8) кейінгі күйді анықтаңыз.' };
+          }
+        } else if (index === 6) {
+          if (!d.cardsSorted) {
+            d.feedback = { type: 'error', text: 'Алдымен кезек карточкаларын өсу ретімен сұрыптап шығыңыз.' };
+          } else if (d.questionAnswer === null) {
+            d.feedback = { type: 'error', text: 'Төмендегі бақылау сұрағының жауабын таңдаңыз.' };
+          } else if (d.questionAnswer === 1) {
+            d.solved = true;
+            awardTask(6);
+            d.feedback = { type: 'success', text: 'Дұрыс! ' + task.reason };
+          } else {
+            d.feedback = { type: 'error', text: 'Қате! 4₁ мен 4₂ мәндері тең болғандықтан 4₁ > 4₂ шарты орындалмайды.' };
+          }
+        } else if (index === 7) {
+          if (!d.cardsSorted) {
+            d.feedback = { type: 'error', text: 'Алдымен турнир карточкаларын кему ретімен сұрыптап шығыңыз.' };
+          } else if (d.questionAnswer === null) {
+            d.feedback = { type: 'error', text: 'Төмендегі бақылау сұрағының жауабын таңдаңыз.' };
+          } else if (d.questionAnswer === 1) {
+            d.solved = true;
+            awardTask(7);
+            d.feedback = { type: 'success', text: 'Дұрыс! ' + task.reason };
+          } else {
+            d.feedback = { type: 'error', text: 'Қате! Кему ретімен сұрыптағанда сол жақтағы кіші элементтер оңға жылжиды.' };
+          }
+        } else if (index === 8) {
+          if (d.selectedLine !== 5) {
+            d.feedback = { type: 'error', text: 'Алдымен кодта қате тұрған жолды (5-жолды) басып таңдаңыз.' };
+          } else if (d.selectedOp === '>') {
+            d.solved = true;
+            awardTask(8);
+            d.feedback = { type: 'success', text: 'Дұрыс! ' + task.reason };
+            runTask9Simulation();
+          } else {
+            d.feedback = { type: 'error', text: 'Қате! Өсу ретімен сұрыптау үшін a[j] мен key арасындағы салыстыру таңбасын дұрыс таңдаңыз.' };
+          }
+        } else if (index === 9) {
+          if (!d.cardsSorted) {
+            d.feedback = { type: 'error', text: 'Алдымен [4, 3, 2, 1] карточкаларын өсу ретімен толық сұрыптап шығыңыз.' };
+          } else if (d.shiftCountChoice === null) {
+            d.feedback = { type: 'error', text: 'Төменнен оңға жылжытулардың дұрыс санын таңдаңыз.' };
+          } else if (d.shiftCountChoice === 6) {
+            d.solved = true;
+            awardTask(9);
+            d.feedback = { type: 'success', text: 'Дұрыс! ' + task.reason };
+          } else {
+            d.feedback = { type: 'error', text: 'Қате! Әр өтуде қанша карточка оңға жылжығанын қайта есептеңіз (кірістіру саналмайды).' };
+          }
+        }
+
+        render();
+      }
+
+      function renderTaskContent(index) {
+        const d = state.taskData[index];
+        const container = el('div');
+
+        if (index === 0) {
+          const opts = ['[2, 5, 8, 9]', '[5, 2, 8, 9]', '[9, 8, 5, 2]'];
+          const grid = el('div', { className: 'choices-grid' });
+          opts.forEach(function (opt, idx) {
+            let cls = 'choice-btn';
+            if (d.selected === idx) cls += ' selected';
+            if (d.solved && idx === 0) cls += ' correct';
+            grid.appendChild(el('button', {
+              type: 'button',
+              className: cls,
+              onclick: function () {
+                if (d.solved) return;
+                d.selected = idx;
+                d.feedback = null;
+                render();
+              }
+            }, [
+              el('span', { text: '✈️ Табло: ' + opt }),
+              el('span', { text: d.selected === idx ? '●' : '○' })
+            ]));
+          });
+          container.appendChild(grid);
+        } else if (index === 1) {
+          container.appendChild(el('div', { className: 'stage' }, [
+            el('div', { className: 'legend' }, [
+              el('div', { className: 'legend-item' }, [el('span', { className: 'swatch sorted' }), 'Сұрыпталған бөлік']),
+              el('div', { className: 'legend-item' }, [el('span', { className: 'swatch current' }), 'Ағымдағы элемент']),
+              el('div', { className: 'legend-item' }, [el('span', { className: 'swatch unsorted' }), 'Қалған элементтер'])
+            ]),
+            el('div', { className: 'array-row' }, [
+              el('div', { className: 'slot-cell' }, [
+                el('div', { className: 'index-tag', text: 'Орын [0]' }),
+                el('div', { className: 'num-card sorted' }, [
+                  el('div', { className: 'item-meta', text: '📕 Кітап' }),
+                  el('div', { className: 'val', text: '7' }),
+                  el('div', { className: 'badge-txt', text: 'Сұрыпталған' })
+                ])
+              ]),
+              el('div', { className: 'slot-cell' }, [
+                el('div', { className: 'index-tag', text: 'Орын [1]' }),
+                el('div', { className: 'num-card current' }, [
+                  el('div', { className: 'item-meta', text: '📗 Кітап' }),
+                  el('div', { className: 'val', text: '4' }),
+                  el('div', { className: 'badge-txt', text: 'Ағымдағы' })
+                ])
+              ]),
+              el('div', { className: 'slot-cell' }, [
+                el('div', { className: 'index-tag', text: 'Орын [2]' }),
+                el('div', { className: 'num-card unsorted' }, [
+                  el('div', { className: 'item-meta', text: '📘 Кітап' }),
+                  el('div', { className: 'val', text: '9' }),
+                  el('div', { className: 'badge-txt', text: 'Қалған' })
+                ])
+              ])
+            ])
+          ]));
+
+          const opts = [
+            '7 санын аламыз және 4 санымен салыстырамыз',
+            '4 санын аламыз және 7 санымен салыстырамыз',
+            '9 санын аламыз және 7 санымен салыстырамыз'
+          ];
+          const grid = el('div', { className: 'choices-grid' });
+          opts.forEach(function (opt, idx) {
+            let cls = 'choice-btn';
+            if (d.selected === idx) cls += ' selected';
+            if (d.solved && idx === 1) cls += ' correct';
+            grid.appendChild(el('button', {
+              type: 'button',
+              className: cls,
+              onclick: function () {
+                if (d.solved) return;
+                d.selected = idx;
+                d.feedback = null;
+                render();
+              }
+            }, [
+              el('span', { text: opt }),
+              el('span', { text: d.selected === idx ? '●' : '○' })
+            ]));
+          });
+          container.appendChild(grid);
+        } else if (index === 2) {
+          container.appendChild(createInteractiveSorter(2, {
+            descending: false,
+            singlePass: true,
+            onAllDone: function () {
+              d.solved = true;
+              awardTask(2);
+              d.feedback = { type: 'success', text: 'Миссия орындалды! ' + TASKS[2].reason };
+            }
+          }));
+        } else if (index === 3) {
+          container.appendChild(createInteractiveSorter(3, {
+            descending: false,
+            singlePass: true,
+            onAllDone: function () {
+              d.solved = true;
+              awardTask(3);
+              d.feedback = { type: 'success', text: 'Миссия орындалды! ' + TASKS[3].reason };
+            }
+          }));
+        } else if (index === 4) {
+          container.appendChild(el('div', { className: 'stage' }, [
+            el('div', { style: 'font-weight:700;margin-bottom:8px;', text: '🛸 Конвейердегі бастапқы күй: [6, 3, 8, 2]' }),
+            el('div', { style: 'font-size:14px;color:#334155;', html: '• <b>1-өту:</b> 3 саны қарастырылады.<br>• <b>2-өту:</b> 8 саны қарастырылады.' })
+          ]));
+
+          const opts = ['[3, 6, 8, 2]', '[2, 3, 6, 8]', '[6, 3, 2, 8]'];
+          const grid = el('div', { className: 'choices-grid' });
+          opts.forEach(function (opt, idx) {
+            let cls = 'choice-btn';
+            if (d.selected === idx) cls += ' selected';
+            if (d.solved && idx === 0) cls += ' correct';
+            grid.appendChild(el('button', {
+              type: 'button',
+              className: cls,
+              onclick: function () {
+                if (d.solved) return;
+                d.selected = idx;
+                d.feedback = null;
+                render();
+              }
+            }, [
+              el('span', { text: opt }),
+              el('span', { text: d.selected === idx ? '●' : '○' })
+            ]));
+          });
+          container.appendChild(grid);
+        } else if (index === 5) {
+          container.appendChild(createInteractiveSorter(5, {
+            descending: false,
+            singlePass: false,
+            onAllDone: function () {
+              d.solved = true;
+              awardTask(5);
+              d.feedback = { type: 'success', text: 'Конвейер реттелді! ' + TASKS[5].reason };
+            }
+          }));
+        } else if (index === 6) {
+          container.appendChild(createInteractiveSorter(6, {
+            descending: false,
+            singlePass: false,
+            onAllDone: function () {
+              d.cardsSorted = true;
+              d.feedback = {
+                type: 'hint',
+                text: 'Кезек сұрыпталды! Енді төмендегі бақылау сұрағына жауап беріп, «Тексеру» батырмасын басыңыз.'
+              };
+            }
+          }));
+
+          if (d.cardsSorted) {
+            const qBox = el('div', { className: 'fix-panel' }, [
+              el('div', { style: 'font-weight:800;font-size:16px;margin-bottom:10px;', html: 'Бақылау сұрағы: «4<sub>2</sub> санын кірістіргенде 4<sub>1</sub> карточкасын оңға жылжыту керек пе?»' })
+            ]);
+            const qOpts = [
+              'Иә, тең болса да оңға жылжыту керек',
+              'Жоқ, жылжытудың қажеті жоқ (a[j] > key шартында тең элементтердің реті сақталады)'
+            ];
+            const grid = el('div', { className: 'choices-grid', style: 'margin-bottom:0;' });
+            qOpts.forEach(function (opt, idx) {
+              let cls = 'choice-btn';
+              if (d.questionAnswer === idx) cls += ' selected';
+              if (d.solved && idx === 1) cls += ' correct';
+              grid.appendChild(el('button', {
+                type: 'button',
+                className: cls,
+                onclick: function () {
+                  if (d.solved) return;
+                  d.questionAnswer = idx;
+                  d.feedback = null;
+                  render();
+                }
+              }, [
+                el('span', { text: opt }),
+                el('span', { text: d.questionAnswer === idx ? '●' : '○' })
+              ]));
+            });
+            qBox.appendChild(grid);
+            container.appendChild(qBox);
+          }
+        } else if (index === 7) {
+          container.appendChild(createInteractiveSorter(7, {
+            descending: true,
+            singlePass: false,
+            onAllDone: function () {
+              d.cardsSorted = true;
+              d.feedback = {
+                type: 'hint',
+                text: 'Турнир кестесі кему ретімен дайын! Енді төмендегі сұраққа жауап беріп, «Тексеру» батырмасын басыңыз.'
+              };
+            }
+          }));
+
+          if (d.cardsSorted) {
+            const qBox = el('div', { className: 'fix-panel' }, [
+              el('div', { style: 'font-weight:800;font-size:16px;margin-bottom:10px;', text: 'Бақылау сұрағы: Кему ретімен сұрыптағанда қай элементтер оңға жылжиды?' })
+            ]);
+            const qOpts = [
+              'Ағымдағы элементтен үлкен элементтер оңға жылжиды',
+              'Ағымдағы элементтен кіші элементтер оңға жылжиды'
+            ];
+            const grid = el('div', { className: 'choices-grid', style: 'margin-bottom:0;' });
+            qOpts.forEach(function (opt, idx) {
+              let cls = 'choice-btn';
+              if (d.questionAnswer === idx) cls += ' selected';
+              if (d.solved && idx === 1) cls += ' correct';
+              grid.appendChild(el('button', {
+                type: 'button',
+                className: cls,
+                onclick: function () {
+                  if (d.solved) return;
+                  d.questionAnswer = idx;
+                  d.feedback = null;
+                  render();
+                }
+              }, [
+                el('span', { text: opt }),
+                el('span', { text: d.questionAnswer === idx ? '●' : '○' })
+              ]));
+            });
+            qBox.appendChild(grid);
+            container.appendChild(qBox);
+          }
+        } else if (index === 8) {
+          const currentOp = d.selectedOp || '<';
+          const codeLines = [
+            'a = [7, 3, 5, 2, 5]',
+            'for i in range(1, len(a)):',
+            '    key = a[i]',
+            '    j = i - 1',
+            '    while j >= 0 and a[j] ' + currentOp + ' key:',
+            '        a[j + 1] = a[j]',
+            '        j -= 1',
+            '    a[j + 1] = key',
+            'print(a)'
+          ];
+
+          const codeBox = el('div', { className: 'code-box' });
+          codeLines.forEach(function (lineText, idx) {
+            const lineNum = idx + 1;
+            codeBox.appendChild(el('div', {
+              className: 'code-line ' + (d.selectedLine === lineNum ? 'selected-line' : ''),
+              onclick: function () {
+                if (d.solved) return;
+                d.selectedLine = lineNum;
+                d.feedback = null;
+                render();
+              }
+            }, [
+              el('span', { className: 'line-no', text: String(lineNum) }),
+              el('span', { text: lineText })
+            ]));
+          });
+          container.appendChild(codeBox);
+
+          if (d.selectedLine !== null) {
+            const fixPanel = el('div', { className: 'fix-panel' });
+            if (d.selectedLine === 5) {
+              fixPanel.appendChild(el('div', {
+                style: 'font-weight:700;color:#1e3a8a;',
+                text: '5-жол таңдалды: while j >= 0 and a[j] ? key: — дұрыс салыстыру таңбасын таңдаңыз:'
+              }));
+              const opRow = el('div', { className: 'op-options' });
+              ['<', '>', '==', '!='].forEach(function (op) {
+                opRow.appendChild(el('button', {
+                  type: 'button',
+                  className: 'btn ' + (currentOp === op ? 'btn-primary' : 'btn-outline'),
+                  style: 'min-width:74px;font-family:monospace;font-size:18px;',
+                  text: 'a[j] ' + op + ' key',
+                  onclick: function () {
+                    if (d.solved) return;
+                    d.selectedOp = op;
+                    d.feedback = null;
+                    render();
+                  }
+                }));
+              });
+              fixPanel.appendChild(opRow);
+            } else {
+              fixPanel.appendChild(el('div', {
+                style: 'font-weight:700;color:#991b1b;',
+                text: d.selectedLine + '-жолда қате жоқ. Салыстыру орындалатын while циклінің жолын таңдаңыз.'
+              }));
+            }
+            container.appendChild(fixPanel);
+          }
+
+          if (d.simSteps && d.simSteps.length > 0 && d.simIndex >= 0) {
+            const curStep = d.simSteps[d.simIndex];
+            container.appendChild(el('div', { className: 'stage' }, [
+              el('div', { style: 'font-weight:800;margin-bottom:8px;color:#14532d;', text: 'Түзетілген кодты қадамдап тексеру:' }),
+              el('div', { style: 'font-size:14px;margin-bottom:12px;', text: curStep.desc }),
+              el('div', { className: 'array-row' }, curStep.arr.map(function (v, idx) {
+                return el('div', {
+                  className: 'num-card ' + (idx <= curStep.sortedEnd ? 'sorted' : 'unsorted'),
+                  style: 'min-height:64px;flex:1;'
+                }, [
+                  el('div', { className: 'val', style: 'font-size:24px;', text: String(v) })
+                ]);
+              }))
+            ]));
+          }
+        } else if (index === 9) {
+          container.appendChild(createInteractiveSorter(9, {
+            descending: false,
+            singlePass: false,
+            onAllDone: function () {
+              d.cardsSorted = true;
+              d.feedback = {
+                type: 'hint',
+                text: 'Массив [1, 2, 3, 4] ретіне келтірілді! Енді оңға жылжытулардың жалпы санын таңдап, «Тексеру» батырмасын басыңыз.'
+              };
+            }
+          }));
+
+          if (d.cardsSorted) {
+            const qBox = el('div', { className: 'fix-panel' }, [
+              el('div', { style: 'font-weight:800;font-size:16px;margin-bottom:10px;', text: 'Қорытынды есеп: [4, 3, 2, 1] массивін өсу ретімен сұрыптау кезінде қанша оңға жылжыту жасалды?' })
+            ]);
+            const choices = [3, 4, 6, 10];
+            const opRow = el('div', { className: 'op-options' });
+            choices.forEach(function (cnt) {
+              opRow.appendChild(el('button', {
+                type: 'button',
+                className: 'btn ' + (d.shiftCountChoice === cnt ? 'btn-primary' : 'btn-outline'),
+                style: 'min-width:74px;font-size:18px;',
+                text: String(cnt),
+                onclick: function () {
+                  if (d.solved) return;
+                  d.shiftCountChoice = cnt;
+                  d.feedback = null;
+                  render();
+                }
+              }));
+            });
+            qBox.appendChild(opRow);
+            container.appendChild(qBox);
+          }
+        }
+
+        return container;
+      }
+
+      function render() {
+        try {
+          updateTopbar();
+          const main = document.getElementById('mainScreen');
+          if (!main) return;
+          main.innerHTML = '';
+
+          if (state.screen === 'start') {
+            main.appendChild(el('div', { className: 'hero' }, [
+              el('div', { className: 'hero-badge', text: '🚀 ИНТЕРАКТИВТІ IT-МИССИЯ • 10-СЫНЫП' }),
+              el('h1', { text: 'Кірістіру арқылы сұрыптау. Практикалық жұмыс' }),
+              el('p', {
+                text: 'Сізді «Ақылды логистика және деректер орталығына» тағылымдамашы-инженер ретінде қабылдады! Әуежай таблосынан бастап пошта конвейері мен Python серверіне дейінгі 10 өмірлік миссияны орындап, Бас сәулетші дәрежесіне жетіңіз.'
+              }),
+              el('div', { className: 'missions-preview' }, [
+                el('div', { className: 'mission-card-intro' }, [
+                  el('strong', { text: '1–6 миссиялар' }),
+                  'Табло, кітап сөресі, пошта сәлемдемелері, курьер, дрон және конвейер.'
+                ]),
+                el('div', { className: 'mission-card-intro' }, [
+                  el('strong', { text: '7–8 миссиялар' }),
+                  'ХҚКО кезегі (4₁, 4₂) және киберспорт рейтингі (кему реті).'
+                ]),
+                el('div', { className: 'mission-card-intro' }, [
+                  el('strong', { text: '9–10 миссиялар' }),
+                  'Python кодын жөндеу және [4, 3, 2, 1] тізбегіндегі жылжытуларды есептеу.'
+                ])
+              ]),
+              el('button', {
+                type: 'button',
+                className: 'btn btn-primary',
+                style: 'font-size:17px;padding:14px 34px;',
+                text: 'Бастау',
+                onclick: function () {
+                  goToTask(0);
+                }
+              })
+            ]));
+            return;
+          }
+
+          if (state.screen === 'end') {
+            const doneCount = state.completedTasks.filter(Boolean).length;
+            main.appendChild(el('div', { className: 'hero' }, [
+              el('div', { className: 'hero-badge', text: '🏆 БАРЛЫҚ МИССИЯЛАР АЯҚТАЛДЫ' }),
+              el('h1', { text: 'Құттықтаймыз! Орталық жұмысы қалпына келтірілді!' }),
+              el('p', {
+                text: 'Сіз өмірлік жағдайларда кірістіру арқылы сұрыптау алгоритмін қолдануды, элементтерді оңға жылжыту логикасын және Python кодындағы қателерді түзетуді толық меңгердіңіз.'
+              }),
+              el('div', { className: 'summary-cards' }, [
+                el('div', { className: 'summary-box' }, [
+                  el('div', { style: 'font-size:13px;color:#475569;font-weight:700;', text: 'Жинаған ұпай' }),
+                  el('div', { className: 'big', text: state.score + ' / 100' })
+                ]),
+                el('div', { className: 'summary-box' }, [
+                  el('div', { style: 'font-size:13px;color:#475569;font-weight:700;', text: 'Орындалған тапсырмалар' }),
+                  el('div', { className: 'big', text: doneCount + ' / ' + TOTAL_TASKS })
+                ]),
+                el('div', { className: 'summary-box' }, [
+                  el('div', { style: 'font-size:13px;color:#475569;font-weight:700;', text: 'Қорытынды дәреже' }),
+                  el('div', { className: 'big', style: 'font-size:21px;padding-top:6px;', text: getRankName(state.score) })
+                ])
+              ]),
+              el('button', {
+                type: 'button',
+                className: 'btn btn-primary',
+                style: 'font-size:17px;padding:14px 32px;',
+                text: 'Қайта бастау',
+                onclick: function () {
+                  Object.keys(state.taskData).forEach(function (k) {
+                    clearTimers(state.taskData[k]);
+                  });
+                  state.screen = 'start';
+                  state.currentTask = 0;
+                  state.unlockedMax = 0;
+                  state.scoredTasks = Array(TOTAL_TASKS).fill(false);
+                  state.completedTasks = Array(TOTAL_TASKS).fill(false);
+                  state.score = 0;
+                  state.taskData = {};
+                  render();
+                }
+              })
+            ]));
+            return;
+          }
+
+          const idx = state.currentTask;
+          initTaskState(idx, false);
+          const task = TASKS[idx];
+          const d = state.taskData[idx];
+
+          main.appendChild(el('div', { className: 'task-header' }, [
+            el('div', null, [
+              el('div', { className: 'mission-badge', text: task.icon + ' ' + task.missionTag }),
+              el('h1', { className: 'task-title', text: task.title })
+            ]),
+            state.scoredTasks[idx]
+              ? el('span', { className: 'pill', style: 'background:#dcfce7;border-color:#86efac;color:#15803d;', text: '✓ Миссия орындалды' })
+              : null
+          ]));
+
+          main.appendChild(el('div', { className: 'story-box' }, [
+            el('div', { className: 'story-avatar', text: task.icon }),
+            el('div', null, [
+              el('div', { className: 'story-context', text: task.context }),
+              el('div', { text: task.desc })
+            ])
+          ]));
+
+          main.appendChild(renderTaskContent(idx));
+
+          if (d.feedback) {
+            main.appendChild(el('div', {
+              className: 'feedback show ' + d.feedback.type,
+              text: d.feedback.text
+            }));
+          }
+
+          main.appendChild(el('div', { className: 'footer-actions' }, [
+            el('div', { className: 'footer-left' }, [
+              el('button', {
+                type: 'button',
+                className: 'btn btn-secondary',
+                text: 'Көмек',
+                onclick: function () {
+                  d.feedback = { type: 'hint', text: 'Инженер кеңесі: ' + task.hint };
+                  render();
+                }
+              }),
+              el('button', {
+                type: 'button',
+                className: 'btn btn-outline',
+                text: 'Қайта орындау',
+                onclick: function () {
+                  initTaskState(idx, true);
+                  render();
+                }
+              })
+            ]),
+            el('div', { className: 'footer-right' }, [
+              el('button', {
+                type: 'button',
+                className: 'btn btn-primary',
+                text: 'Тексеру',
+                onclick: function () {
+                  handleCheck(idx);
+                }
+              }),
+              el('button', {
+                type: 'button',
+                className: 'btn btn-success',
+                style: d.solved ? '' : 'opacity: 0.85;',
+                text: idx === TOTAL_TASKS - 1 ? 'Нәтижені көру' : 'Келесі тапсырма',
+                onclick: function () {
+                  if (!d.solved) {
+                    handleCheck(idx);
+                    if (!state.taskData[idx].solved) {
+                      if (!state.taskData[idx].feedback) {
+                        state.taskData[idx].feedback = {
+                          type: 'error',
+                          text: 'Алдымен миссияны орындап, «Тексеру» батырмасын басыңыз!'
+                        };
+                        render();
+                      }
+                      return;
+                    }
+                  }
+                  if (idx + 1 < TOTAL_TASKS) {
+                    goToTask(idx + 1);
+                  } else {
+                    state.screen = 'end';
+                    render();
+                  }
+                }
+              })
+            ])
+          ]));
+        } catch (err) {
+          const main = document.getElementById('mainScreen');
+          if (main) {
+            main.innerHTML = '<div class="feedback show error">Интерфейсті көрсету кезінде қате шықты: ' + (err && err.message ? err.message : err) + '</div>';
+          }
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', render);
+      } else {
+        render();
+      }
+    })();
+  </script>
+</body>
+</html>
